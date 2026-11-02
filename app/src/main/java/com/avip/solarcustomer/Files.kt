@@ -39,10 +39,10 @@ class PhotoPicker(private val activity: AppCompatActivity, private val onPicked:
         if (uri != null) process(uri)
     }
 
-    fun pick(title: String = "Photo लें") {
+    fun pick(title: String = tr("Photo लें", "Add a photo")) {
         AlertDialog.Builder(activity).setTitle(title)
-            .setItems(arrayOf("📷  Camera से photo लें", "🖼  Gallery से चुनें")) { _, which ->
-                if (which == 0) openCamera() else try { gallery.launch("image/*") } catch (_: Exception) { activity.toast("Gallery नहीं खुली") }
+            .setItems(arrayOf(tr("📷  Camera से photo लें", "📷  Take a photo"), tr("🖼  Gallery से चुनें", "🖼  Choose from gallery"))) { _, which ->
+                if (which == 0) openCamera() else try { gallery.launch("image/*") } catch (_: Exception) { activity.toast(tr("Gallery नहीं खुली", "Could not open the gallery")) }
             }
             .show()
     }
@@ -55,14 +55,14 @@ class PhotoPicker(private val activity: AppCompatActivity, private val onPicked:
             cameraFile = f
             camera.launch(FileProvider.getUriForFile(activity, activity.packageName + ".files", f))
         } catch (_: Exception) {
-            activity.toast("Camera नहीं खुला")
+            activity.toast(tr("Camera नहीं खुला", "Could not open the camera"))
         }
     }
 
     private fun process(uri: Uri) {
         activity.lifecycleScope.launch {
             val p = withContext(Dispatchers.IO) { runCatching { Images.load(activity, uri) }.getOrNull() }
-            if (p == null) activity.toast("Photo नहीं पढ़ी जा सकी") else onPicked(p)
+            if (p == null) activity.toast(tr("Photo नहीं पढ़ी जा सकी", "Could not read the photo")) else onPicked(p)
         }
     }
 }
@@ -121,6 +121,6 @@ fun Activity.openDocument(name: String, mime: String, base64: String) {
             startActivity(Intent.createChooser(send, safe))
         }
     } catch (_: Exception) {
-        toast("Document नहीं खुल सका")
+        toast(tr("Document नहीं खुल सका", "Could not open the document"))
     }
 }

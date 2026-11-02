@@ -42,6 +42,7 @@ class SplashActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Lang.load(this)
         edgeToEdge(Ui.BRAND, Ui.BRAND, lightNavIcons = false)
         val root = vertical {
             gravity = Gravity.CENTER_HORIZONTAL
@@ -62,7 +63,7 @@ class SplashActivity : AppCompatActivity() {
         root.addView(View(this), lp(MATCH, 0, 1f))
         val brand = vertical {
             gravity = Gravity.CENTER_HORIZONTAL
-            addView(text("मेरा Solar", 30f, Color.WHITE, bold = true) { gravity = Gravity.CENTER }, lp(WRAP, WRAP))
+            addView(text(tr("मेरा Solar", "My Solar"), 30f, Color.WHITE, bold = true) { gravity = Gravity.CENTER }, lp(WRAP, WRAP))
             addView(text("Progress · Documents · Refer & Earn · Support", 14f, 0xDDFFFFFF.toInt()) { gravity = Gravity.CENTER }, lp(WRAP, WRAP).margins(context, t = 6))
             addView(text("Energy for Future", 13f, Ui.SUN, bold = true) { gravity = Gravity.CENTER }, lp(WRAP, WRAP).margins(context, t = 4))
         }
@@ -75,7 +76,7 @@ class SplashActivity : AppCompatActivity() {
             max = 100
         }
         root.addView(progress, lp(dp(200), WRAP))
-        status = text("Updates check हो रहे हैं…", 13f, 0xDDFFFFFF.toInt()) { gravity = Gravity.CENTER }
+        status = text(tr("Updates check हो रहे हैं…", "Checking for updates…"), 13f, 0xDDFFFFFF.toInt()) { gravity = Gravity.CENTER }
         root.addView(status, lp(WRAP, WRAP).margins(this, t = 10))
         retry = pillButton("Retry", Ui.SUN, Ui.TEXT) { start() }.apply { visibility = View.GONE }
         root.addView(retry, lp(dp(160), WRAP).margins(this, t = 16))
@@ -90,7 +91,7 @@ class SplashActivity : AppCompatActivity() {
         val versionCode = AppInfo.currentVersionCode(this)
         val lastSeen = prefs.getLong("last_version_code", 0L)
         if (lastSeen in 1 until versionCode) {
-            Toast.makeText(this, "Version ${AppInfo.currentVersionName(this)} पर update हो गया", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, tr("Version ${AppInfo.currentVersionName(this)} पर update हो गया", "Updated to version ${AppInfo.currentVersionName(this)}"), Toast.LENGTH_LONG).show()
         }
         prefs.edit().putLong("last_version_code", versionCode).apply()
 
@@ -100,7 +101,7 @@ class SplashActivity : AppCompatActivity() {
     private fun start() {
         retry.visibility = View.GONE
         updateBox?.let { (it.parent as? ViewGroup)?.removeView(it) }
-        status.text = "Updates check हो रहे हैं…"
+        status.text = tr("Updates check हो रहे हैं…", "Checking for updates…")
         progress.visibility = View.VISIBLE
         progress.isIndeterminate = true
 
@@ -117,7 +118,7 @@ class SplashActivity : AppCompatActivity() {
                 progress.visibility = View.GONE
                 // offline: still open with the last saved data, if any
                 if (Session.loggedIn(this@SplashActivity) && Store.load(this@SplashActivity) != null) { goNext(); return@launch }
-                status.text = "Internet नहीं है। Connection check करके Retry दबाएँ।"
+                status.text = tr("Internet नहीं है। Connection check करके Retry दबाएँ।", "No internet. Check your connection and press Retry.")
                 retry.visibility = View.VISIBLE
                 return@launch
             }

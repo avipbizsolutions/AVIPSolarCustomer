@@ -51,7 +51,7 @@ class UpdateGate(private val a: SplashActivity) {
         }
         if (!needed) return false
         active = true
-        a.status.text = "नया version आया है…"
+        a.status.text = tr("नया version आया है…", "A new version is available…")
         startUpdate(info)
         return true
     }
@@ -72,13 +72,13 @@ class UpdateGate(private val a: SplashActivity) {
 
     private fun block() {
         a.blockForUpdate(
-            "Update ज़रूरी है\nApp चलाने के लिए Play Store से नया version install करें।",
+            tr("Update ज़रूरी है\nApp चलाने के लिए Play Store से नया version install करें।", "Update required\nInstall the new version from the Play Store to use the app."),
             onUpdate = {
                 manager.appUpdateInfo
                     .addOnSuccessListener { startUpdate(it) }
                     .addOnFailureListener { openStore() }
             },
-            linkText = "Play Store खोलें",
+            linkText = tr("Play Store खोलें", "Open Play Store"),
             onLink = { openStore() },
         )
     }

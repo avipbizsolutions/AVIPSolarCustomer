@@ -71,7 +71,7 @@ object Api {
     /** Blocking call; run it off the main thread. Throws [ApiException] with a message for the customer. */
     fun call(c: Context, kind: String, body: JSONObject = JSONObject(), timeoutMs: Int = 60000): JSONObject {
         val ep = endpoint(c)
-        if (!ep.startsWith("https://")) throw ApiException("AVIP server अभी तैयार नहीं है। थोड़ी देर बाद कोशिश करें।")
+        if (!ep.startsWith("https://")) throw ApiException(tr("AVIP server अभी तैयार नहीं है। थोड़ी देर बाद कोशिश करें।", "The AVIP server is not ready yet. Please try again shortly."))
         body.put("key", SHARED_KEY).put("kind", kind)
         if (!body.has("token")) body.put("token", Session.token(c))
         body.put("appVersion", AppInfo.currentVersionName(c))
@@ -92,15 +92,15 @@ object Api {
                 conn.disconnect()
             }
         } catch (e: Exception) {
-            throw ApiException("Internet नहीं है। Connection check करके फिर कोशिश करें।")
+            throw ApiException(tr("Internet नहीं है। Connection check करके फिर कोशिश करें।", "No internet. Check your connection and try again."))
         }
         val o = try { JSONObject(text) } catch (_: Exception) {
-            throw ApiException("Server से सही जवाब नहीं मिला। एक मिनट बाद फिर कोशिश करें।")
+            throw ApiException(tr("Server से सही जवाब नहीं मिला। एक मिनट बाद फिर कोशिश करें।", "The server did not respond properly. Try again in a minute."))
         }
         if (!o.optBoolean("ok")) {
-            val msg = o.optString("error").ifBlank { "कुछ गड़बड़ हो गई।" }
+            val msg = Lang.server(o.optString("error")).ifBlank { tr("कुछ गड़बड़ हो गई।", "Something went wrong.") }
             if (msg.startsWith("SESSION:")) throw ApiException(msg.removePrefix("SESSION:").trim(), sessionExpired = true)
-            if (msg == "unknown kind") throw ApiException("Server update हो रहा है। थोड़ी देर बाद कोशिश करें।")
+            if (msg == "unknown kind") throw ApiException(tr("Server update हो रहा है। थोड़ी देर बाद कोशिश करें।", "The server is being updated. Please try again shortly."))
             throw ApiException(msg)
         }
         return o

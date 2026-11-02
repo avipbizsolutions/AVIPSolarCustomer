@@ -148,9 +148,9 @@ object Store {
             val before = old.systems.firstOrNull { it.id == sys.id } ?: return@forEach
             sys.stages.forEach { st ->
                 val was = before.stages.firstOrNull { it.key == st.key }
-                if (st.done && was != null && !was.done) out += "✅ ${st.title} — पूरा हुआ"
+                if (st.done && was != null && !was.done) out += tr("✅ ${st.title} — पूरा हुआ", "✅ ${st.title} — done")
             }
-            if (sys.action.isNotBlank() && sys.action != before.action) out += "📌 आपका काम: ${sys.action}"
+            if (sys.action.isNotBlank() && sys.action != before.action) out += tr("📌 आपका काम: ${sys.action}", "📌 Your task: ${sys.action}")
         }
         new.tickets.forEach { t ->
             val was = old.tickets.firstOrNull { it.id == t.id }
@@ -160,7 +160,7 @@ object Store {
         new.referrals.forEach { r ->
             val was = old.referrals.firstOrNull { it.id == r.id }
             if (was != null && was.status != r.status) out += "🎁 ${r.name}: ${r.status}"
-            if (was != null && was.payout != "Paid" && r.payout == "Paid") out += "💰 ${Fmt.money(r.reward)} reward भेज दिया गया (${r.name})"
+            if (was != null && was.payout != "Paid" && r.payout == "Paid") out += tr("💰 ${Fmt.money(r.reward)} reward भेज दिया गया (${r.name})", "💰 ${Fmt.money(r.reward)} reward sent (${r.name})")
         }
         if (new.announcement.isNotBlank() && new.announcement != old.announcement) out += "📢 ${new.announcement}"
         return out
@@ -177,12 +177,12 @@ object Fmt {
     fun kw(v: Double): String = num(v) + " kW"
 
     fun ticketStatus(s: String) = when (s) {
-        "Open" -> "मिल गया (Open)"
-        "Assigned" -> "Technician assign हो गया"
-        "Visit Scheduled" -> "Visit तय हो गई"
-        "Resolved" -> "ठीक कर दिया गया — confirm करें"
-        "Closed" -> "बंद (Closed)"
-        "Reopened" -> "फिर से खोला गया"
+        "Open" -> tr("मिल गया (Open)", "Received (Open)")
+        "Assigned" -> tr("Technician assign हो गया", "Technician assigned")
+        "Visit Scheduled" -> tr("Visit तय हो गई", "Visit scheduled")
+        "Resolved" -> tr("ठीक कर दिया गया — confirm करें", "Fixed — please confirm")
+        "Closed" -> tr("बंद (Closed)", "Closed")
+        "Reopened" -> tr("फिर से खोला गया", "Reopened")
         else -> s
     }
 

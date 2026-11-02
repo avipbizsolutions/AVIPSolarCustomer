@@ -36,10 +36,10 @@ class UpdateGate(private val a: SplashActivity) {
                         } catch (_: Exception) {
                         }
                     }
-                    block("Installer नहीं खुल सका।")
+                    block(tr("Installer नहीं खुल सका।", "The installer could not open."))
                 }
                 PackageInstaller.STATUS_SUCCESS -> {}
-                else -> block("Update install नहीं हुआ।")
+                else -> block(tr("Update install नहीं हुआ।", "The update was not installed."))
             }
         }
     }
@@ -48,7 +48,7 @@ class UpdateGate(private val a: SplashActivity) {
         a.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             val r = pendingRelease
             if (r != null && Updater.canInstall(a)) a.lifecycleScope.launch { downloadAndInstall(r) }
-            else if (r != null) block("AVIP Solar app को updates install करने की अनुमति दें, फिर Update now दबाएँ।")
+            else if (r != null) block(tr("AVIP Solar app को updates install करने की अनुमति दें, फिर Update now दबाएँ।", "Allow the AVIP Solar app to install updates, then press Update now."))
             else a.goNext()
         }
 
@@ -75,43 +75,43 @@ class UpdateGate(private val a: SplashActivity) {
     }
 
     private suspend fun downloadAndInstall(release: ReleaseInfo) {
-        a.status.text = "Version ${release.versionName} download हो रहा है…"
+        a.status.text = tr("Version ${release.versionName} download हो रहा है…", "Downloading version ${release.versionName}…")
         a.progress.isIndeterminate = false
         a.progress.progress = 0
         val apk = withContext(Dispatchers.IO) {
             Updater.download(a, release) { pct -> a.runOnUiThread { a.progress.progress = pct } }
         }
-        if (apk == null) { block("Download नहीं हुआ। Internet check करके फिर कोशिश करें।"); return }
-        a.status.text = "Update install हो रहा है…"
+        if (apk == null) { block(tr("Download नहीं हुआ। Internet check करके फिर कोशिश करें।", "Download failed. Check your internet and try again.")); return }
+        a.status.text = tr("Update install हो रहा है…", "Installing the update…")
         try {
             withContext(Dispatchers.IO) { Updater.install(a, apk) }
         } catch (_: Exception) {
-            block("Update install नहीं हो सका।")
+            block(tr("Update install नहीं हो सका।", "The update could not be installed."))
         }
     }
 
     private fun askInstallPermission(release: ReleaseInfo) {
         AlertDialog.Builder(a)
-            .setTitle("नया Version ज़रूरी है")
-            .setMessage("Version ${release.versionName} के बिना App नहीं खुलेगा। AVIP Solar app को अपने updates install करने की अनुमति दें? यह सिर्फ एक बार पूछा जाएगा।")
+            .setTitle(tr("नया Version ज़रूरी है", "New version required"))
+            .setMessage(tr("Version ${release.versionName} के बिना App नहीं खुलेगा। AVIP Solar app को अपने updates install करने की अनुमति दें? यह सिर्फ एक बार पूछा जाएगा।", "The app will not open without version ${release.versionName}. Allow the AVIP Solar app to install its updates? This is asked only once."))
             .setCancelable(false)
             .setPositiveButton("Allow") { _, _ ->
                 unknownSourcesLauncher.launch(
                     Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${a.packageName}"))
                 )
             }
-            .setNegativeButton("अभी नहीं") { _, _ -> block("App चलाने के लिए यह update ज़रूरी है।") }
+            .setNegativeButton(tr("अभी नहीं", "Not now")) { _, _ -> block(tr("App चलाने के लिए यह update ज़रूरी है।", "This update is required to use the app.")) }
             .show()
     }
 
     private fun block(reason: String) {
         val r = pendingRelease ?: run { a.goNext(); return }
         a.blockForUpdate(
-            "Update ज़रूरी है — Version ${r.versionName}\n$reason",
+            tr("Update ज़रूरी है — Version ${r.versionName}\n$reason", "Update required — version ${r.versionName}\n$reason"),
             onUpdate = {
                 if (Updater.canInstall(a)) a.lifecycleScope.launch { downloadAndInstall(r) } else askInstallPermission(r)
             },
-            linkText = "Website से Download करें",
+            linkText = tr("Website से Download करें", "Download from the website"),
             onLink = {
                 try {
                     a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/avipbizsolutions/AVIPSolarCustomer/releases/latest/download/AVIP-Solar.apk")))

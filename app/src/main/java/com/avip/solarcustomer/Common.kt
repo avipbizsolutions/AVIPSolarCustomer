@@ -49,8 +49,8 @@ fun Activity.showError(e: Throwable) {
     }
     if (isFinishing) return
     AlertDialog.Builder(this)
-        .setTitle("नहीं हो सका")
-        .setMessage(e.message ?: "कुछ गड़बड़ हो गई।")
+        .setTitle(tr("नहीं हो सका", "Could not complete"))
+        .setMessage(e.message ?: tr("कुछ गड़बड़ हो गई।", "Something went wrong."))
         .setPositiveButton("OK", null)
         .show()
 }
@@ -64,10 +64,10 @@ fun Activity.message(title: String, text: String, onOk: (() -> Unit)? = null) {
         .show()
 }
 
-fun Activity.confirm(title: String, message: String, yes: String = "हाँ", onYes: () -> Unit) {
+fun Activity.confirm(title: String, message: String, yes: String = tr("हाँ", "Yes"), onYes: () -> Unit) {
     AlertDialog.Builder(this).setTitle(title).setMessage(message)
         .setPositiveButton(yes) { _, _ -> onYes() }
-        .setNegativeButton("नहीं", null)
+        .setNegativeButton(tr("नहीं", "No"), null)
         .show()
 }
 
@@ -84,7 +84,7 @@ fun Activity.askText(
     d.setOnShowListener {
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             val v = e.text.toString().trim()
-            if (required && v.isBlank()) { e.error = "ज़रूरी है"; return@setOnClickListener }
+            if (required && v.isBlank()) { e.error = tr("ज़रूरी है", "Required"); return@setOnClickListener }
             d.dismiss(); onOk(v)
         }
     }
@@ -93,7 +93,7 @@ fun Activity.askText(
 
 fun Activity.openUrl(url: String) {
     if (url.isBlank()) return
-    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { toast("नहीं खुल सका") }
+    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { toast(tr("नहीं खुल सका", "Could not open")) }
 }
 
 fun Activity.dial(number: String) {
@@ -119,7 +119,56 @@ fun Activity.shareText(text: String) {
         } catch (_: Exception) {
         }
     }
-    try { startActivity(Intent.createChooser(base, "Share")) } catch (_: Exception) { toast("Share नहीं हो सका") }
+    try { startActivity(Intent.createChooser(base, "Share")) } catch (_: Exception) { toast(tr("Share नहीं हो सका", "Could not share")) }
+}
+
+/**
+ * Language switch for the top bar: shows the current language; tapping it
+ * offers "हिंदी + English" or "English". [onChanged] redraws the screen.
+ */
+fun Activity.langChip(onDark: Boolean = true, onChanged: () -> Unit): View {
+    val fg = if (onDark) android.graphics.Color.WHITE else Ui.BRAND
+    return horizontal {
+        gravity = Gravity.CENTER
+        background = if (onDark) rounded(0x33FFFFFF, dpf(18f), 0x66FFFFFF, dp(1)) else rounded(android.graphics.Color.WHITE, dpf(18f), Ui.BRAND, dp(1))
+        setPadding(dp(10), 0, dp(12), 0)
+        minimumHeight = dp(36)
+        isClickable = true
+        foreground = context.ripple()
+        contentDescription = "Language"
+        addView(icon(R.drawable.ic_language, fg, 16), lp(dp(16), dp(16)).margins(context, r = 6))
+        addView(text(if (Lang.english) "English" else "हिंदी", 13f, fg, bold = true) { maxLines = 1 })
+        setOnClickListener { pickLanguage(onChanged) }
+    }.also { it.layoutParams = lp(WRAP, WRAP).margins(this, r = 4) }
+}
+
+fun Activity.pickLanguage(onChanged: () -> Unit) {
+    val options = arrayOf("हिंदी + English", "English")
+    AlertDialog.Builder(this)
+        .setTitle("भाषा / Language")
+        .setSingleChoiceItems(options, if (Lang.english) 1 else 0) { d, which ->
+            d.dismiss()
+            val en = which == 1
+            if (en != Lang.english) { Lang.set(this, en); onChanged() }
+        }
+        .show()
+}
+
+/** Two-part language selector (login screen): "हिंदी + English" | "English". */
+fun Activity.langSegment(onChanged: () -> Unit): View = horizontal {
+    background = rounded(0x33FFFFFF, dpf(20f))
+    setPadding(dp(3), dp(3), dp(3), dp(3))
+    listOf(false to "हिंदी + English", true to "English").forEach { (en, label) ->
+        val on = Lang.english == en
+        addView(text(label, 13.5f, if (on) Ui.BRAND else android.graphics.Color.WHITE, bold = true) {
+            gravity = Gravity.CENTER
+            minHeight = dp(36)
+            setPadding(dp(14), 0, dp(14), 0)
+            if (on) background = rounded(android.graphics.Color.WHITE, dpf(17f))
+            isClickable = true
+            setOnClickListener { if (!on) { Lang.set(this@langSegment, en); onChanged() } }
+        }, lp(WRAP, WRAP))
+    }
 }
 
 /** A coloured rounded label. */

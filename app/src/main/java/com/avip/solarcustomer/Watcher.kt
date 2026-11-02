@@ -31,6 +31,7 @@ class Watcher(context: Context, params: WorkerParameters) : CoroutineWorker(cont
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         val c = applicationContext
+        Lang.load(c)
         if (!Session.loggedIn(c)) return@withContext Result.success()
         try {
             Api.refreshConfig(c)
@@ -77,7 +78,7 @@ class Watcher(context: Context, params: WorkerParameters) : CoroutineWorker(cont
             changes.take(6).forEach { style.addLine(it) }
             val n = NotificationCompat.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_update)
-                .setContentTitle("AVIP Solar: नया update")
+                .setContentTitle(tr("AVIP Solar: नया update", "AVIP Solar: new update"))
                 .setContentText(changes.first())
                 .setStyle(if (changes.size > 1) style else NotificationCompat.BigTextStyle().bigText(changes.first()))
                 .setContentIntent(open)
